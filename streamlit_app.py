@@ -154,6 +154,86 @@ def run_stylepulse_agent(user_message, history):
 
 
 # STREAMLIT INTERFACE
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+if "customer_ideas" not in st.session_state:
+    st.session_state.customer_ideas = []
+
+st.sidebar.title("STYLEPULSE AI")
+
+page = st.sidebar.radio(
+    "Navigation",
+    ["AI Fashion Assistant", "Customer Portal"]
+)
+
+# CUSTOMER PORTAL
+if page == "Customer Portal":
+
+    st.title("👗 STYLEPULSE AI")
+    st.subheader("Customer Fashion Idea Portal")
+
+    st.write(
+        "Share your fashion preferences and ideas "
+        "to help us create future collections."
+    )
+
+    with st.form("customer_idea_form"):
+
+        name = st.text_input("Your Name")
+
+        category = st.selectbox(
+            "Fashion Category",
+            ["Women's Wear", "Men's Wear",
+             "Unisex Wear", "Accessories"]
+        )
+
+        style = st.selectbox(
+            "Preferred Style",
+            ["Casual", "Elegant", "Luxury",
+             "Streetwear", "Minimalist", "Traditional"]
+        )
+
+        colours = st.multiselect(
+            "Favourite Colours",
+            ["Black", "White", "Beige", "Brown",
+             "Maroon", "Olive Green", "Pink", "Blue"]
+        )
+
+        budget = st.selectbox(
+            "Your Budget",
+            ["Below Rs. 2,000",
+             "Rs. 2,000 - 5,000",
+             "Rs. 5,000 - 10,000",
+             "Above Rs. 10,000"]
+        )
+
+        idea = st.text_area("Describe Your Fashion Idea")
+
+        submitted = st.form_submit_button("Submit My Idea")
+
+        if submitted:
+
+            if not name.strip() or not idea.strip():
+                st.warning("Please enter your name and fashion idea.")
+
+            else:
+                st.session_state.customer_ideas.append({
+                    "name": name,
+                    "category": category,
+                    "style": style,
+                    "colours": colours,
+                    "budget": budget,
+                    "idea": idea
+                })
+
+                st.success("Your fashion idea has been submitted!")
+
+    st.stop()
+
+
+# AI FASHION ASSISTANT
 st.title("✨ STYLEPULSE AI")
 st.subheader("Your Personal Intelligent Fashion Stylist")
 
@@ -162,20 +242,14 @@ st.write(
     "and fashion styling ideas!"
 )
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-# CLEAR CHAT
 if st.sidebar.button("Clear Chat"):
     st.session_state.messages = []
     st.rerun()
 
-# DISPLAY CHAT HISTORY
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-# CHAT INPUT
 if prompt := st.chat_input("Ask STYLEPULSE AI..."):
 
     with st.chat_message("user"):
