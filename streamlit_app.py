@@ -169,7 +169,12 @@ if "messages" not in st.session_state:
 if st.sidebar.button("Clear Chat"):
     st.session_state.messages = []
     st.rerun()
-
+# CUSTOMER PORTAL LINK
+st.sidebar.page_link(
+    "pages/1_Customer_Portal.py",
+    label="Customer Portal",
+    icon="👗"
+)
 # DISPLAY CHAT HISTORY
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
