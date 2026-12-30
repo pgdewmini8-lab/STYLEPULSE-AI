@@ -1,6 +1,7 @@
 import os
 import streamlit as st
 import requests
+from collections import Counter
 from google import genai
 from google.genai import types
 
@@ -8,10 +9,10 @@ from google.genai import types
 st.set_page_config(
     page_title="STYLEPULSE AI",
     page_icon="✨",
-    layout="centered"
+    layout="wide"
 )
 
-# GEMINI CONNECTION
+# CONNECTIONS
 API_KEY = st.secrets.get(
     "GEMINI_API_KEY",
     os.environ.get("GEMINI_API_KEY")
@@ -154,20 +155,18 @@ def run_stylepulse_agent(user_message, history):
     return "Please try again."
 
 
-# STREAMLIT INTERFACE
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-if "customer_ideas" not in st.session_state:
-    st.session_state.customer_ideas = []
-
-st.sidebar.title("STYLEPULSE AI")
+# SIDEBAR NAVIGATION
+st.sidebar.title("✨ STYLEPULSE AI")
 
 page = st.sidebar.radio(
     "Navigation",
-    ["AI Fashion Assistant", "Customer Portal"]
+    [
+        "AI Fashion Assistant",
+        "Customer Portal",
+        "Brand Owner Dashboard"
+    ]
 )
+
 
 # CUSTOMER PORTAL
 if page == "Customer Portal":
@@ -243,16 +242,205 @@ if page == "Customer Portal":
                     else:
                         st.error("Submission failed. Please try again.")
 
-                except Exception as e:
+                except Exception:
                     st.error(
                         "Could not connect to Google Sheets. Please try again."
                     )
-                    print("Submission error:", e)
+
+    st.stop()
+
+
+# BRAND OWNER DASHBOARD
+if page == "Brand Owner Dashboard":
+
+    st.title("🔐 STYLEPULSE AI")
+    st.subheader("Brand Owner Dashboard")
+
+    st.write("Private customer insights and collection analytics.")
+
+    if not st.session_state.get("owner_authenticated", False):
+
+        password = st.text_input(
+            "Enter Owner Password",
+            type="password"
+        )
+
+        if st.button("Login"):
+
+            if password == st.secrets.get("OWNER_PASSWORD"):
+                st.session_state.owner_authenticated = True
+                st.rerun()
+
+            else:
+                st.error("Incorrect password.")
+
+        st.stop()
+
+    if st.button("Logout"):
+        st.session_state.owner_authenticated = False
+        st.rerun()
+
+    st.divider()
+
+    st.subheader("📊 Customer Insights")
+
+    if st.button("Refresh Customer Data"):
+        st.session_state.pop("owner_customers", None)
+
+    if "owner_customers" not in st.session_state:
+
+        try:
+            response = requests.post(
+                st.secrets["GOOGLE_SHEETS_URL"],
+                json={
+                    "action": "get_customers",
+                    "token": st.secrets["DASHBOARD_TOKEN"]
+                },
+                timeout=30
+            )
+
+            result = response.json()
+
+            if result.get("status") == "success":
+                st.session_state.owner_customers = result.get(
+                    "customers", []
+                )
+            else:
+                st.error("Could not retrieve customer information.")
+                st.stop()
+
+        except Exception:
+            st.error("Connection failed. Please try again.")
+            st.stop()
+
+    customers = st.session_state.owner_customers
+
+    if not customers:
+
+        st.info("No customer submissions available yet.")
+
+    else:
+
+        # NORMALIZE COLUMN NAMES
+        def get_value(row, key):
+            for column, value in row.items():
+                if str(column).strip().lower() == key.lower():
+                    return value
+            return ""
+
+        # CUSTOMER COUNT
+        total_customers = len(customers)
+
+        st.metric(
+            "Total Customer Submissions",
+            total_customers
+        )
+
+        st.divider()
+
+        # CUSTOMER TABLE
+        st.subheader("📋 Customer Submissions")
+
+        display_data = []
+
+        for row in customers:
+            display_data.append({
+                "Name": get_value(row, "Name"),
+                "Category": get_value(row, "Category"),
+                "Style": get_value(row, "Style"),
+                "Colours": get_value(row, "Colours"),
+                "Budget": get_value(row, "Budget"),
+                "Idea": get_value(row, "Idea"),
+                "Timestamp": get_value(row, "Timestamp")
+            })
+
+        st.dataframe(
+            display_data,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.divider()
+
+        # POPULAR COLOURS
+        st.subheader("🎨 Popular Colours")
+
+        colour_counter = Counter()
+
+        for row in customers:
+            colours = str(get_value(row, "Colours"))
+
+            for colour in colours.split(","):
+                if colour.strip():
+                    colour_counter[colour.strip()] += 1
+
+        if colour_counter:
+            st.bar_chart(dict(colour_counter))
+        else:
+            st.info("No colour preferences available.")
+
+        st.divider()
+
+        # POPULAR STYLES
+        st.subheader("👗 Popular Fashion Styles")
+
+        style_counter = Counter(
+            str(get_value(row, "Style"))
+            for row in customers
+            if get_value(row, "Style")
+        )
+
+        if style_counter:
+            st.bar_chart(dict(style_counter))
+        else:
+            st.info("No style information available.")
+
+        st.divider()
+
+        # CUSTOMER BUDGET ANALYSIS
+        st.subheader("💰 Customer Budget Analysis")
+
+        budget_counter = Counter(
+            str(get_value(row, "Budget"))
+            for row in customers
+            if get_value(row, "Budget")
+        )
+
+        if budget_counter:
+            st.bar_chart(dict(budget_counter))
+        else:
+            st.info("No budget information available.")
+
+        st.divider()
+
+        # COLLECTION INSIGHTS
+        st.subheader("💡 Collection Insights")
+
+        if colour_counter:
+            st.write(
+                "Most preferred colour:",
+                colour_counter.most_common(1)[0][0]
+            )
+
+        if style_counter:
+            st.write(
+                "Most preferred style:",
+                style_counter.most_common(1)[0][0]
+            )
+
+        if budget_counter:
+            st.write(
+                "Most selected budget:",
+                budget_counter.most_common(1)[0][0]
+            )
 
     st.stop()
 
 
 # AI FASHION ASSISTANT
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
 st.title("✨ STYLEPULSE AI")
 st.subheader("Your Personal Intelligent Fashion Stylist")
 
