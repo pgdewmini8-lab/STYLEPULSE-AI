@@ -1,6 +1,7 @@
 import os
 import streamlit as st
 import requests
+import pandas as pd
 from collections import Counter
 from google import genai
 from google.genai import types
