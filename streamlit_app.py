@@ -389,7 +389,15 @@ if page == "Brand Owner Dashboard":
                     colour_counter[colour.strip()] += 1
 
         if colour_counter:
-            st.bar_chart(dict(colour_counter))
+            colour_df = pd.DataFrame({
+                "Customer Preferences": list(colour_counter.values())
+            }, index=list(colour_counter.keys()))
+
+            st.bar_chart(colour_df)
+            st.dataframe(
+                colour_df,
+                use_container_width=True
+            )
         else:
             st.info("No colour preferences available.")
 
@@ -405,7 +413,15 @@ if page == "Brand Owner Dashboard":
         )
 
         if style_counter:
-            st.bar_chart(dict(style_counter))
+            style_df = pd.DataFrame({
+                "Customer Preferences": list(style_counter.values())
+            }, index=list(style_counter.keys()))
+
+            st.bar_chart(style_df)
+            st.dataframe(
+                style_df,
+                use_container_width=True
+            )
         else:
             st.info("No style information available.")
 
@@ -421,7 +437,15 @@ if page == "Brand Owner Dashboard":
         )
 
         if budget_counter:
-            st.bar_chart(dict(budget_counter))
+            budget_df = pd.DataFrame({
+                "Customer Preferences": list(budget_counter.values())
+            }, index=list(budget_counter.keys()))
+
+            st.bar_chart(budget_df)
+            st.dataframe(
+                budget_df,
+                use_container_width=True
+            )
         else:
             st.info("No budget information available.")
 
