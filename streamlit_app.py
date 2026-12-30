@@ -220,30 +220,34 @@ if page == "Customer Portal":
                 st.warning("Please enter your name and fashion idea.")
 
             else:
-               try:
-    response = requests.post(
-        st.secrets["GOOGLE_SHEETS_URL"],
-        json={
-            "name": name,
-            "category": category,
-            "style": style,
-            "colours": ", ".join(colours),
-            "budget": budget,
-            "idea": idea
-        },
-        timeout=30
-    )
+                try:
+                    response = requests.post(
+                        st.secrets["GOOGLE_SHEETS_URL"],
+                        json={
+                            "name": name,
+                            "category": category,
+                            "style": style,
+                            "colours": ", ".join(colours),
+                            "budget": budget,
+                            "idea": idea
+                        },
+                        timeout=30
+                    )
 
-    result = response.json()
+                    result = response.json()
 
-    if result.get("status") == "success":
-        st.success("Your fashion idea has been submitted successfully! 🎉")
-    else:
-        st.error("Submission failed. Please try again.")
+                    if result.get("status") == "success":
+                        st.success(
+                            "Your fashion idea has been submitted successfully! 🎉"
+                        )
+                    else:
+                        st.error("Submission failed. Please try again.")
 
-except Exception as e:
-    st.error("Could not connect to Google Sheets. Please try again.")
-    print("Submission error:", e)
+                except Exception as e:
+                    st.error(
+                        "Could not connect to Google Sheets. Please try again."
+                    )
+                    print("Submission error:", e)
 
     st.stop()
 
