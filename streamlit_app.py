@@ -196,11 +196,24 @@ if page == "Customer Portal":
         )
 
         colours = st.multiselect(
-            "Favourite Colours",
-            ["Black", "White", "Beige", "Brown",
-             "Maroon", "Olive Green", "Pink", "Blue"]
-        )
-
+    "Favourite Colours",
+    [
+        "Black", "White", "Cream", "Ivory",
+        "Beige", "Champagne", "Brown", "Chocolate",
+        "Caramel", "Tan", "Coffee",
+        "Maroon", "Burgundy", "Wine Red",
+        "Red", "Coral", "Pink", "Baby Pink",
+        "Rose Pink", "Dusty Rose",
+        "Peach", "Orange", "Mustard Yellow",
+        "Yellow", "Gold",
+        "Olive Green", "Sage Green", "Mint Green",
+        "Forest Green", "Emerald Green",
+        "Navy Blue", "Royal Blue", "Sky Blue",
+        "Baby Blue", "Teal", "Turquoise",
+        "Lavender", "Lilac", "Purple",
+        "Grey", "Charcoal", "Silver"
+    ]
+)
         budget = st.selectbox(
             "Your Budget",
             ["Below Rs. 2,000",
